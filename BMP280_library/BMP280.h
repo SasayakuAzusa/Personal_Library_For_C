@@ -64,6 +64,7 @@ typedef struct {
     int16_t  dig_P9;
 } BMP280_CalibDataTypeDef;
 
+/* Pressure and temperature oversampling */
 typedef enum {
     BMP280_OSRS_P_000           = 0x00U,    //Skipped (Output set to 0x80000)
     BMP280_OSRS_P_001           = 0x01U,    //Oversampling x1
@@ -80,6 +81,7 @@ typedef enum {
     BMP280_OSRS_T_101           = 0x05U,    //Oversampling x16
 } BMP280_OversamplingTypeDef;
 
+/* BMP280 Setup Value */
 typedef enum {
     BMP280_SPI3W_DISABLE        = 0x00U,    //Disable 3-wire SPI interface when set to 0
     BMP280_SPI3W_ENABLE         = 0x01U,    //Enable 3-wire SPI interface when set to 1
@@ -104,6 +106,48 @@ typedef enum {
     BMP280_T_SB_111             = 0x07U,    //Set time stand by 4000ms     
 } BMP280_TimeStandByTypeDef;
 
+/** @brief Sensor Configuration Structure */
+typedef struct {
+    BMP280_ModeTypeDef          mode;       // Sleep / Forced / Normal mode
+    BMP280_OversamplingTypeDef  osrs_p;     // Pressure oversampling (BMP280_OSRS_P_...)
+    BMP280_OversamplingTypeDef  osrs_t;     // Temperature oversampling (BMP280_OSRS_T_...)
+    BMP280_FilterTypeDef        filter;     // IIR filter coefficient
+    BMP280_TimeStandByTypeDef   t_sb;       // Standby duration in normal mode
+    BMP280_SPI3WTypeDef         spi3w_en;   // 3-wire SPI enable (keep 0 for I2C)
+} BMP280_ConfigTypeDef;
+
+/** @brief Platform-Independent Callback Types */
+typedef int (*BMP280_I2C_Write_Fn)(uint8_t dev_addr, uint8_t reg_addr,
+                                  const uint8_t *data, uint16_t len);
+typedef int (*BMP280_I2C_Read_Fn)(uint8_t dev_addr, uint8_t reg_addr,
+                                 uint8_t *data, uint16_t len);
+typedef void (*BMP280_Delay_Ms_Fn)(uint32_t ms);
+
+/** @brief Device Handle Structure */
+typedef struct {
+    uint8_t                 dev_addr;   // 0x76U or 0x77U
+    BMP280_I2C_Write_Fn     i2c_write;  // Platform I2C write callback
+    BMP280_I2C_Read_Fn      i2c_read;   // Platform I2C read callback
+    BMP280_Delay_Ms_Fn      delay_ms;   // Platform millisecond delay callback
+
+    BMP280_ConfigTypeDef    config;     // Active configuration
+    BMP280_CalibDataTypeDef calib;      // Factory calibration parameters
+    int32_t                 t_fine;     // Fine temperature used for compensation
+    bool                    initialized;
+} BMP280_HandleTypeDef;
+
+/* Core Execution Function Prototypes */
+BMP280_StatusTypeDef BMP280_Init(BMP280_HandleTypeDef *dev,
+                                 const BMP280_ConfigTypeDef *cfg);
+BMP280_StatusTypeDef BMP280_SoftReset(BMP280_HandleTypeDef *dev);
+BMP280_StatusTypeDef BMP280_SetConfig(BMP280_HandleTypeDef *dev,
+                                      const BMP280_ConfigTypeDef *cfg);
+BMP280_StatusTypeDef BMP280_SetMode(BMP280_HandleTypeDef *dev,
+                                    BMP280_ModeTypeDef mode);
+BMP280_StatusTypeDef BMP280_ReadRaw(BMP280_HandleTypeDef *dev,
+                                    int32_t *adc_p, int32_t *adc_t);
+BMP280_StatusTypeDef BMP280_ReadData(BMP280_HandleTypeDef *dev,
+                                     float *temperature_c, float *pressure_pa);
 #ifdef __cplusplus
 }
 #endif

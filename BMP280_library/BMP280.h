@@ -81,8 +81,8 @@ typedef enum {
 } BMP280_OversamplingTypeDef;
 
 typedef enum {
-    BMP280_SPI3W_DISABLE        = 0x00U,    //Enable 3-wire SPI interface when set to 1
-    BMP280_SPI3W_ENABLE         = 0x01U,    //Disable 3-wire SPI interface when set to 0
+    BMP280_SPI3W_DISABLE        = 0x00U,    //Disable 3-wire SPI interface when set to 0
+    BMP280_SPI3W_ENABLE         = 0x01U,    //Enable 3-wire SPI interface when set to 1
 } BMP280_SPI3WTypeDef;
 
 typedef enum {

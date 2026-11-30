@@ -1,4 +1,4 @@
-/* This is labrary Header for module BMP280 (pressure sensor) */
+/* This is labrary Header for module BMP280 (pressure and temperature sensor) */
 /* Author: Trần Lê Nhật Đoan */
 /*------------------------------------------*/
 

@@ -65,8 +65,44 @@ typedef struct {
 } BMP280_CalibDataTypeDef;
 
 typedef enum {
-    
-}
+    BMP280_OSRS_P_000           = 0x00U,    //Skipped (Output set to 0x80000)
+    BMP280_OSRS_P_001           = 0x01U,    //Oversampling x1
+    BMP280_OSRS_P_010           = 0x02U,    //Oversampling x2
+    BMP280_OSRS_P_011           = 0x03U,    //Oversampling x4
+    BMP280_OSRS_P_100           = 0x04U,    //Oversampling x8
+    BMP280_OSRS_P_101           = 0x05U,    //Oversampling x16
+
+    BMP280_OSRS_T_000           = 0x00U,    //Skipped (Output set to 0x80000)
+    BMP280_OSRS_T_001           = 0x01U,    //Oversampling x1
+    BMP280_OSRS_T_010           = 0x02U,    //Oversampling x2
+    BMP280_OSRS_T_011           = 0x03U,    //Oversampling x4
+    BMP280_OSRS_T_100           = 0x04U,    //Oversampling x8
+    BMP280_OSRS_T_101           = 0x05U,    //Oversampling x16
+} BMP280_OversamplingTypeDef;
+
+typedef enum {
+    BMP280_SPI3W_DISABLE        = 0x00U,    //Enable 3-wire SPI interface when set to 1
+    BMP280_SPI3W_ENABLE         = 0x01U,    //Disable 3-wire SPI interface when set to 0
+} BMP280_SPI3WTypeDef;
+
+typedef enum {
+    BMP280_FILTER_OFF           = 0x00U,    //Turn off filter
+    BMP280_FILTER_2             = 0x01U,    //Set filter at 2
+    BMP280_FILTER_4             = 0x02U,    //Set filter at 4
+    BMP280_FILTER_8             = 0x03U,    //Set filter at 8
+    BMP280_FILTER_16            = 0x04U,    //Set filter at 16
+} BMP280_FilterTypeDef;
+
+typedef enum {
+    BMP280_T_SB_000             = 0x00U,    //Set time stand by 0.5ms
+    BMP280_T_SB_001             = 0x01U,    //Set time stand by 62.5ms
+    BMP280_T_SB_010             = 0x02U,    //Set time stand by 125ms
+    BMP280_T_SB_011             = 0x03U,    //Set time stand by 250ms
+    BMP280_T_SB_100             = 0x04U,    //Set time stand by 500ms
+    BMP280_T_SB_101             = 0x05U,    //Set time stand by 1000ms
+    BMP280_T_SB_110             = 0x06U,    //Set time stand by 2000ms
+    BMP280_T_SB_111             = 0x07U,    //Set time stand by 4000ms     
+} BMP280_TimeStandByTypeDef;
 
 #ifdef __cplusplus
 }

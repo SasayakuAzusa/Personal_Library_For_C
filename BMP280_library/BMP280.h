@@ -5,7 +5,6 @@
 #pragma once
 
 /* Includes libraries */
-#include <math.h>
 #include <stdint.h>
 #include <stdbool.h>
 
@@ -116,6 +115,17 @@ typedef struct {
     BMP280_SPI3WTypeDef         spi3w_en;   // 3-wire SPI enable (keep 0 for I2C)
 } BMP280_ConfigTypeDef;
 
+/** @brief Sensor Status Structure */
+typedef enum {
+    BMP280_OK = 0,
+    BMP280_ERROR,
+    BMP280_ERROR_PARAM,
+    BMP280_ERROR_COMM,
+    BMP280_ERROR_ID,
+    BMP280_ERROR_TIMEOUT,
+    BMP280_ERROR_NOT_INIT
+} BMP280_StatusTypeDef;
+
 /** @brief Platform-Independent Callback Types */
 typedef int (*BMP280_I2C_Write_Fn)(uint8_t dev_addr, uint8_t reg_addr,
                                   const uint8_t *data, uint16_t len);
@@ -137,17 +147,13 @@ typedef struct {
 } BMP280_HandleTypeDef;
 
 /* Core Execution Function Prototypes */
-BMP280_StatusTypeDef BMP280_Init(BMP280_HandleTypeDef *dev,
-                                 const BMP280_ConfigTypeDef *cfg);
+BMP280_StatusTypeDef BMP280_Init(BMP280_HandleTypeDef *dev, const BMP280_ConfigTypeDef *cfg);
 BMP280_StatusTypeDef BMP280_SoftReset(BMP280_HandleTypeDef *dev);
-BMP280_StatusTypeDef BMP280_SetConfig(BMP280_HandleTypeDef *dev,
-                                      const BMP280_ConfigTypeDef *cfg);
-BMP280_StatusTypeDef BMP280_SetMode(BMP280_HandleTypeDef *dev,
-                                    BMP280_ModeTypeDef mode);
-BMP280_StatusTypeDef BMP280_ReadRaw(BMP280_HandleTypeDef *dev,
-                                    int32_t *adc_p, int32_t *adc_t);
-BMP280_StatusTypeDef BMP280_ReadData(BMP280_HandleTypeDef *dev,
-                                     float *temperature_c, float *pressure_pa);
+BMP280_StatusTypeDef BMP280_SetConfig(BMP280_HandleTypeDef *dev, const BMP280_ConfigTypeDef *cfg);
+BMP280_StatusTypeDef BMP280_SetMode(BMP280_HandleTypeDef *dev, BMP280_ModeTypeDef mode);
+BMP280_StatusTypeDef BMP280_ReadCalibration(BMP280_HandleTypeDef *dev);
+BMP280_StatusTypeDef BMP280_ReadRaw(BMP280_HandleTypeDef *dev, int32_t *adc_p, int32_t *adc_t);
+BMP280_StatusTypeDef BMP280_ReadData(BMP280_HandleTypeDef *dev, float *temperature_c, float *pressure_pa);
 #ifdef __cplusplus
 }
 #endif

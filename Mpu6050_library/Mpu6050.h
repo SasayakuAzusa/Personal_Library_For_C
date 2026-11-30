@@ -154,7 +154,7 @@ typedef struct {
  * @brief MPU6050 Main Object Handle Structure.
  */
 typedef struct {
-    /* --- Hardware Configuration --- */
+    /* Hardware Configuration */
     uint8_t                     deviceAddress;  /*!< I2C address (0x68 or 0x69 respectively AD0=GND or ADO=VCC) */
     int                         i2cFd;          /*!< I2C file descriptor from wiringPi */
     MPU6050_ClockSourceTypeDef  clockSource;    /*!< Chosen Clock Source */
@@ -163,21 +163,21 @@ typedef struct {
     MPU6050_DLPFTypeDef         dlpfConfig;     /*!< Chosen Digital Low-pass Filter mode */
     uint8_t                     sampleRateDiv;  /*!< Sample Rate Divisor (Rate = GyroRate / (1 + div)) */
 
-    /* --- Internal Scaling Factors --- */
+    /* Internal Scaling Factors */
     float                       accelScaler;    /*!< Auto-calculated scaler for Accel conversion */
     float                       gyroScaler;     /*!< Auto-calculated scaler for Gyro conversion */
 
-    /* --- Sensor Data Output --- */
+    /* Sensor Data Output */
     MPU6050_DataTypeDef         sensorData;     /*!< Nested struct containing latest physical raw values */
 
-    /* --- Complementary Filter Output --- */
+    /* Complementary Filter Output */
     float                       cmpAlpha;       /*!< Complementary Filter weight coefficient (e.g., 0.98) */
     float                       roll;           /*!< Output Roll angle (Degrees) */
     float                       pitch;          /*!< Output Pitch angle (Degrees) */
     float                       yaw;            /*!< Output Yaw angle (Degrees) */
 } MPU6050_HandleTypeDef;
 
-/* Function Prototypes ------------------------------------------------------ */
+/* Function Prototypes */
 /* Initialization & Configuration API */
 int  MPU6050_Init(MPU6050_HandleTypeDef *hmpu);
 void MPU6050_SetSleepMode(MPU6050_HandleTypeDef *hmpu, MPU6050_SleepModeTypeDef sleepMode);

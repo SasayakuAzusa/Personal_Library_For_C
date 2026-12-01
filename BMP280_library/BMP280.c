@@ -152,15 +152,25 @@ BMP280_StatusTypeDef BMP280_SetConfig(BMP280_HandleTypeDef *dev, const BMP280_Co
         return BMP280_ERROR_PARAM;
     }
 
-    cfg->t_sb. = (uint8_t)cfg->t_sb << BMP280_CONFIG_T_SB_POS;
-    cfg->filter. = (uint8_t)cfg->filter << BMP280_CONFIG_FILTER_POS;
+    uint8_t config_reg = ((uint8_t)cfg->t_sb << BMP280_CONFIG_T_SB_POS) 
+                        | ((uint8_t)cfg->filter << BMP280_CONFIG_FILTER_POS);
 
-    cfg->osrs_t. = (uint8_t)cfg->osrs_t << BMP280_CTRL_MEAS_OSRS_T_POS;
-    cfg->osrs_p. = (uint8_t)cfg->osrs_p << BMP280_CTRL_MEAS_OSRS_P_POS;
+    uint8_t ctrl_meas_reg = ((uint8_t)cfg->osrs_t << BMP280_CTRL_MEAS_OSRS_T_POS) 
+                        | ((uint8_t)cfg->osrs_p << BMP280_CTRL_MEAS_OSRS_P_POS)
+                        | ((uint8_t)cfg->mode << BMP280_CTRL_MEAS_MODE_POS);
 
-    if( dev->i2c_write( dev->dev_addr, (uint8_t)BMP280_CTRL_MEAS, buf, 1U) != 0) {
+    if( dev->i2c_write( dev->dev_addr, (uint8_t)BMP280_CONFIG, &config_reg, 1U) != 0) {
+        return BMP280_ERROR_COMM;
+    }
+    
+    if( dev->i2c_write( dev->dev_addr, (uint8_t)BMP280_CTRL_MEAS, &ctrl_meas_reg, 1U) != 0) {
         return BMP280_ERROR_COMM;
     }
 
     return BMP280_OK;
+}
+
+/* Set Mode for BMP280 */
+BMP280_StatusTypeDef BMP280_SetMode(BMP280_HandleTypeDef *dev, BMP280_ModeTypeDef mode) {
+    
 }

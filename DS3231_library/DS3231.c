@@ -1,4 +1,4 @@
-/* This is Library for module DS3231 (real time module) */
+/* This is Library Source for module DS3231 (real time module) */
 /* Author: Trần Lê Nhật Đoan */
 /*------------------------------------------*/
 

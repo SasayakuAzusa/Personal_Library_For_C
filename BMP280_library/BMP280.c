@@ -172,5 +172,9 @@ BMP280_StatusTypeDef BMP280_SetConfig(BMP280_HandleTypeDef *dev, const BMP280_Co
 
 /* Set Mode for BMP280 */
 BMP280_StatusTypeDef BMP280_SetMode(BMP280_HandleTypeDef *dev, BMP280_ModeTypeDef mode) {
-    
+    if( dev->i2c_write( dev->dev_addr, (uint8_t)BMP280_CONFIG, &config_reg, 1U) != 0) {
+        return BMP280_ERROR_PARAM;
+    }
+
+    if( )
 }

@@ -154,6 +154,7 @@ BMP280_StatusTypeDef BMP280_SetMode(BMP280_HandleTypeDef *dev, BMP280_ModeTypeDe
 BMP280_StatusTypeDef BMP280_ReadCalibration(BMP280_HandleTypeDef *dev);
 BMP280_StatusTypeDef BMP280_ReadRaw(BMP280_HandleTypeDef *dev, int32_t *adc_p, int32_t *adc_t);
 BMP280_StatusTypeDef BMP280_ReadData(BMP280_HandleTypeDef *dev, float *temperature_c, float *pressure_pa);
+
 #ifdef __cplusplus
 }
 #endif

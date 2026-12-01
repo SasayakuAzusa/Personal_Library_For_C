@@ -186,7 +186,7 @@ BMP280_StatusTypeDef BMP280_SetMode(BMP280_HandleTypeDef *dev, BMP280_ModeTypeDe
     }
 
     uint8_t ctrl_meas_reg = 0U;
-    if( dev->i2c_read( dev->dev_addr, (uint8_t)BMP280_CONFIG, &ctrl_meas_reg, 1U) !=0) {
+    if( dev->i2c_read( dev->dev_addr, (uint8_t)BMP280_CTRL_MEAS, &ctrl_meas_reg, 1U) !=0) {
         return BMP280_ERROR_COMM;
     }
 

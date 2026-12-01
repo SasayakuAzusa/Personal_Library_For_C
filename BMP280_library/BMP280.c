@@ -172,9 +172,29 @@ BMP280_StatusTypeDef BMP280_SetConfig(BMP280_HandleTypeDef *dev, const BMP280_Co
 
 /* Set Mode for BMP280 */
 BMP280_StatusTypeDef BMP280_SetMode(BMP280_HandleTypeDef *dev, BMP280_ModeTypeDef mode) {
-    if( dev->i2c_write( dev->dev_addr, (uint8_t)BMP280_CONFIG, &config_reg, 1U) != 0) {
+    if( !bmp280_handle_is_valid(dev)) {
         return BMP280_ERROR_PARAM;
     }
 
-    if( )
+    switch (mode) {
+        case BMP280_SLEEP_MODE:
+        case BMP280_FORCED_MODE:
+        case BMP280_NORMAL_MODE:
+            break;
+        default:
+            return BMP280_ERROR_PARAM;
+    }
+
+    uint8_t ctrl_meas_reg = 0U;
+    if( dev->i2c_read( dev->dev_addr, (uint8_t)BMP280_CONFIG, &ctrl_meas_reg, 1U) !=0) {
+        return BMP280_ERROR_COMM;
+    }
+
+    ctrl_meas_reg &= (uint8_t)(~((uint8_t)0x03U << BMP280_CTRL_MEAS_MODE_POS));
+    ctrl_meas_reg |= (uint8_t)((((uint8_t)mode) & 0x03U) << BMP280_CTRL_MEAS_MODE_POS);
+
+    if( dev->i2c_write( dev->dev_addr, (uint8_t)BMP280_CTRL_MEAS, &ctrl_meas_reg, 1U) !=0) {
+        return BMP280_ERROR_COMM;
+    }
+    return BMP280_OK;
 }

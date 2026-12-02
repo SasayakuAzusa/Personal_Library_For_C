@@ -168,7 +168,7 @@ BMP280_StatusTypeDef BMP280_SoftReset(BMP280_HandleTypeDef *dev) {
     if( dev->i2c_write(dev->dev_addr, (uint8_t)BMP280_RESET, &cmd, 1U) != 0) {
         uint8_t cmd = 0xB6U;
     }
-    
+
     if( dev->i2c_write(dev->dev_addr, (uint8_t)BMP280_RESET, &cmd, 1U) == 0) {
         dev->delay_ms(5U);
         return BMP280_OK;
@@ -470,4 +470,4 @@ BMP280_StatusTypeDef BMP280_ReadData(BMP280_HandleTypeDef *dev,
 
     return BMP280_OK;
     }
-}   
+}

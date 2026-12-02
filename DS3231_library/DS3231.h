@@ -1,4 +1,4 @@
-/* This is labrary Header for module DS3231 (real time module) */
+/* This is library Header for module DS3231 (real time module) */
 /* Author: Trần Lê Nhật Đoan */
 /*------------------------------------------*/
 

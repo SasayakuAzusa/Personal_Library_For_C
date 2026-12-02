@@ -1,4 +1,4 @@
-/* This is labrary Header for module MPU6050 (accelerated module) */
+/* This is library Header for module MPU6050 (accelerated module) */
 /* Author: Trần Lê Nhật Đoan */
 /*------------------------------------------*/
 

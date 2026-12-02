@@ -198,3 +198,96 @@ BMP280_StatusTypeDef BMP280_SetMode(BMP280_HandleTypeDef *dev, BMP280_ModeTypeDe
     }
     return BMP280_OK;
 }
+
+/* Read raw status from environment */
+BMP280_StatusTypeDef BMP280_ReadRaw(BMP280_HandleTypeDef *dev, int32_t *raw_p, int32_t *raw_t) {
+    if( !bmp280_handle_is_valid(dev) || raw_t == NULL || raw_p == NULL) {
+        return BMP280_ERROR_PARAM;
+    }
+
+    uint8_t buf[6] = {0};
+    if( dev->i2c_read( dev->dev_addr, (uint8_t)BMP280_PRESS_MSB, buf, 6U) !=0) {
+        return BMP280_ERROR_COMM;
+    }
+
+    uint32_t adc_p = (((uint32_t) buf[0] << 12U) |
+                      ((uint32_t) buf[1] << 4U)  |
+                      ((uint32_t) buf[2] >> 4U));
+
+    uint32_t adc_t = (((uint32_t) buf[3] << 12U) |
+                      ((uint32_t) buf[4] << 4U)  |
+                      ((uint32_t) buf[5] >> 4U));
+    
+    *raw_p = (int32_t)adc_p;
+    *raw_t = (int32_t)adc_t;
+    return BMP280_OK;
+}
+/* Caculate temperature into float */
+static double bmp280_compensate_T_double(const BMP280_CalibDataTypeDef *calib,
+                                          int32_t adc_t,
+                                          int32_t *t_fine_out) {
+    double var1 = (((double)adc_t / 16384.0) - ((double)calib->dig_T1 / 1024.0)) *
+                  (double)calib->dig_T2;
+    double var2 = ((((double)adc_t / 131072.0) - ((double)calib->dig_T1 / 8192.0)) *
+                   (((double)adc_t / 131072.0) - ((double)calib->dig_T1 / 8192.0))) *
+                  (double)calib->dig_T3;
+    int32_t t_fine = (int32_t)(var1 + var2);
+
+    if (t_fine_out != NULL) {
+        *t_fine_out = t_fine;
+    }
+
+    return (var1 + var2) / 5120.0;
+}
+
+/* Caculate pressure into float */
+static double bmp280_compensate_P_double(const BMP280_CalibDataTypeDef *calib,
+                                          int32_t adc_p,
+                                          int32_t t_fine) {
+    double var1 = ((double)t_fine / 2.0) - 64000.0;
+    double var2 = var1 * var1 * ((double)calib->dig_P6) / 32768.0;
+    var2 = var2 + (var1 * ((double)calib->dig_P5) * 2.0);
+    var2 = (var2 / 4.0) + (((double)calib->dig_P4) * 65536.0);
+    var1 = (((double)calib->dig_P3) * var1 * var1 / 524288.0 +
+            ((double)calib->dig_P2) * var1) / 524288.0;
+    var1 = (1.0 + (var1 / 32768.0)) * (double)calib->dig_P1;
+
+    if (var1 == 0.0) {
+        return 0.0;
+    }
+
+    double p = 1048576.0 - (double)adc_p;
+    p = (p - (var2 / 4096.0)) * 6250.0 / var1;
+    var1 = ((double)calib->dig_P9) * p * p / 2147483648.0;
+    var2 = p * ((double)calib->dig_P8) / 32768.0;
+    p = p + ((var1 + var2 + (double)calib->dig_P7) / 16.0);
+
+    return p;
+}
+
+/* Read data from raw status */
+BMP280_StatusTypeDef BMP280_ReadData(BMP280_HandleTypeDef *dev, float *temperature_c, float *pressure_pa) {
+    if( !bmp280_handle_is_valid(dev) || temperature_c == NULL || pressure_pa == NULL) {
+        return BMP280_ERROR_PARAM;
+    }
+
+    if( dev->i2c_read( dev->dev_addr, (uint8_t)BMP280_PRESS_MSB, )) {
+        return BMP280_ERROR_COMM;
+    }
+
+    int32_t raw_pressure = 0;
+    int32_t raw_temperature = 0;
+    BMP280_StatusTypeDef status = BMP280_ReadRaw(dev, &raw_pressure, &raw_temperature);
+    if (status != BMP280_OK) {
+        return status;
+    }
+
+    int32_t t_fine = 0;
+    double temp_c = bmp280_compensate_T_double(&dev->calib, raw_t, &t_fine);
+    double press_pa = bmp280_compensate_P_double(&dev->calib, raw_p, t_fine);
+
+    *temperature_c = (float)temp_c;
+    *pressure_pa = (float)press_pa;
+
+    return BMP280_OK;
+}

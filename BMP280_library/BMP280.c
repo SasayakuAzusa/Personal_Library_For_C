@@ -66,6 +66,10 @@ BMP280_StatusTypeDef BMP280_Init(BMP280_HandleTypeDef *dev, const BMP280_ConfigT
         return BMP280_ERROR_PARAM;
     }
 
+    if (!dev->initialized) {
+        return BMP280_ERROR_NOT_INIT;
+    }
+
     dev->initialized = false;
     dev->t_fine = 0;
     uint8_t chip_id = 0U;
@@ -103,6 +107,10 @@ BMP280_StatusTypeDef BMP280_SoftReset(BMP280_HandleTypeDef *dev) {
         return BMP280_ERROR_PARAM;
     }
 
+    if (!dev->initialized) {
+        return BMP280_ERROR_NOT_INIT;
+    }
+
     uint8_t cmd = 0xB6U;
     if( dev->i2c_write(dev->dev_addr, (uint8_t)BMP280_RESET, &cmd, 1U) == 0) {
         dev->delay_ms(5U);
@@ -123,6 +131,10 @@ BMP280_StatusTypeDef BMP280_ReadCalibration(BMP280_HandleTypeDef *dev) {
     uint8_t idx = 0U;
     if( !bmp280_handle_is_valid(dev)) {
         return BMP280_ERROR_PARAM;
+    }
+
+    if (!dev->initialized) {
+        return BMP280_ERROR_NOT_INIT;
     }
 
     uint8_t buf[24];
@@ -152,8 +164,13 @@ BMP280_StatusTypeDef BMP280_SetConfig(BMP280_HandleTypeDef *dev, const BMP280_Co
         return BMP280_ERROR_PARAM;
     }
 
-    uint8_t config_reg = ((uint8_t)cfg->t_sb << BMP280_CONFIG_T_SB_POS) 
-                        | ((uint8_t)cfg->filter << BMP280_CONFIG_FILTER_POS);
+    if (!dev->initialized) {
+        return BMP280_ERROR_NOT_INIT;
+    }
+
+    uint8_t config_reg = ((uint8_t)cfg->t_sb << BMP280_CONFIG_T_SB_POS)
+                        | ((uint8_t)cfg->filter << BMP280_CONFIG_FILTER_POS)
+                        | ((uint8_t)cfg->spi3w_en << BMP280_CONFIG_SPI3W_EN_POS);
 
     uint8_t ctrl_meas_reg = ((uint8_t)cfg->osrs_t << BMP280_CTRL_MEAS_OSRS_T_POS) 
                         | ((uint8_t)cfg->osrs_p << BMP280_CTRL_MEAS_OSRS_P_POS)
@@ -174,6 +191,10 @@ BMP280_StatusTypeDef BMP280_SetConfig(BMP280_HandleTypeDef *dev, const BMP280_Co
 BMP280_StatusTypeDef BMP280_SetMode(BMP280_HandleTypeDef *dev, BMP280_ModeTypeDef mode) {
     if( !bmp280_handle_is_valid(dev)) {
         return BMP280_ERROR_PARAM;
+    }
+
+    if (!dev->initialized) {
+        return BMP280_ERROR_NOT_INIT;
     }
 
     switch (mode) {
@@ -203,6 +224,10 @@ BMP280_StatusTypeDef BMP280_SetMode(BMP280_HandleTypeDef *dev, BMP280_ModeTypeDe
 BMP280_StatusTypeDef BMP280_ReadRaw(BMP280_HandleTypeDef *dev, int32_t *raw_p, int32_t *raw_t) {
     if( !bmp280_handle_is_valid(dev) || raw_t == NULL || raw_p == NULL) {
         return BMP280_ERROR_PARAM;
+    }
+
+    if (!dev->initialized) {
+        return BMP280_ERROR_NOT_INIT;
     }
 
     uint8_t buf[6] = {0};
@@ -269,6 +294,10 @@ static double bmp280_compensate_P_double(const BMP280_CalibDataTypeDef *calib,
 BMP280_StatusTypeDef BMP280_ReadData(BMP280_HandleTypeDef *dev, float *temperature_c, float *pressure_pa) {
     if (!bmp280_handle_is_valid(dev) || (temperature_c == NULL) || (pressure_pa == NULL)) {
         return BMP280_ERROR_PARAM;
+    }
+
+    if (!dev->initialized) {
+        return BMP280_ERROR_NOT_INIT;
     }
 
     int32_t raw_pressure = 0, raw_temperature = 0;

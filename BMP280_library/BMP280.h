@@ -21,7 +21,8 @@ extern "C" {
 /** @brief Register Definition */
 typedef enum {
     BMP280_CALIB_START          = 0x88U,    //Calibration start address
-    BMP280_CALIB_END            = 0xA1U,    //Calibration end address
+    BMP280_CALIB_END            = 0x9FU,
+    BMP280_CALIB_LENGTH         = 24U,    //Calibration end address
     BMP280_ID                   = 0xD0U,    //Chip ID
     BMP280_RESET                = 0xE0U,    //Reset chip
     BMP280_STATUS               = 0xF3U,    //Show BMP280 status

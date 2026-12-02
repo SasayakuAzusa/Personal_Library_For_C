@@ -296,6 +296,10 @@ BMP280_StatusTypeDef BMP280_ReadData(BMP280_HandleTypeDef *dev, float *temperatu
         return BMP280_ERROR_PARAM;
     }
 
+    if (dev->config.osrs_t == BMP280_OSRS_T_000 || dev->config.osrs_p == BMP280_OSRS_P_000) {
+        return BMP280_ERROR_PARAM;
+    }
+
     if (!dev->initialized) {
         return BMP280_ERROR_NOT_INIT;
     }

@@ -40,6 +40,34 @@ static bool bmp280_handle_is_valid(const BMP280_HandleTypeDef *dev)
     return true;
 }
 
+static BMP280_StatusTypeDef bmp280_wait_ready(
+    BMP280_HandleTypeDef *dev,
+    uint32_t timeout_ms
+) {
+    uint8_t status_reg = 0U;
+
+    while (timeout_ms > 0U) {
+
+        if (dev->i2c_read(
+                dev->dev_addr,
+                (uint8_t)BMP280_STATUS,
+                &status_reg,
+                1U) != 0) {
+            return BMP280_ERROR_COMM;
+        }
+
+        if ((status_reg & BMP280_STATUS_MEASURING_MASK) == 0U &&
+            (status_reg & BMP280_STATUS_IM_UPDATE_MASK) == 0U) {
+            return BMP280_OK;
+        }
+
+        dev->delay_ms(1U);
+        timeout_ms--;
+    }
+
+    return BMP280_ERROR_TIMEOUT;
+}
+
 static bool bmp280_config_is_valid(const BMP280_ConfigTypeDef *cfg)
 {
     if( cfg == NULL) {
@@ -61,6 +89,10 @@ static bool bmp280_config_is_valid(const BMP280_ConfigTypeDef *cfg)
     }
 
     if( cfg->t_sb > BMP280_T_SB_111) {
+        return false;
+    }
+
+    if (cfg->spi3w_en > BMP280_SPI3W_ENABLE) {
         return false;
     }
 
@@ -132,8 +164,18 @@ BMP280_StatusTypeDef BMP280_SoftReset(BMP280_HandleTypeDef *dev) {
         return BMP280_ERROR_PARAM;
     }
 
+<<<<<<< HEAD
     uint8_t cmd = (uint8_t)BMP280_RESET_CMD;
     if( dev->i2c_write(dev->dev_addr, (uint8_t)BMP280_RESET, &cmd, 1U) != 0) {
+=======
+    uint8_t cmd = 0xB6U;
+    if( dev->i2c_write(dev->dev_addr, (uint8_t)BMP280_RESET, &cmd, 1U) == 0) {
+        dev->delay_ms(5U);
+        return BMP280_OK;
+    }
+
+    else {
+>>>>>>> 9134bb3e9819ef44e6160cbdc63100f93bdc282f
         return BMP280_ERROR_COMM;
     }
 
@@ -320,6 +362,7 @@ static double bmp280_compensate_P_double(const BMP280_CalibDataTypeDef *calib,
     return p;
 }
 
+<<<<<<< HEAD
 
 
 static BMP280_StatusTypeDef bmp280_forced_measure(BMP280_HandleTypeDef *dev)
@@ -334,6 +377,30 @@ static BMP280_StatusTypeDef bmp280_forced_measure(BMP280_HandleTypeDef *dev)
 
     dev->delay_ms(1U);                       /* để cờ measuring kịp lên */
     return bmp280_wait_status_clear(dev, BMP280_STATUS_MEASURING_MASK, 100U);
+=======
+/* Wait until BMP280 finishes the current measurement */
+static BMP280_StatusTypeDef bmp280_wait_measurement_done(
+    BMP280_HandleTypeDef *dev)
+{
+    uint8_t sensor_status = 0U;
+
+    for (uint32_t timeout = 0U; timeout < 100U; timeout++) {
+
+        if (dev->i2c_read(dev->dev_addr, (uint8_t)BMP280_STATUS,
+                          &sensor_status, 1U) != 0) {
+            return BMP280_ERROR_COMM;
+        }
+
+        /* Bit 3 = measuring: 0 means measurement is complete */
+        if ((sensor_status & BMP280_STATUS_MEASURING_MASK) == 0U) {
+            return BMP280_OK;
+        }
+
+        dev->delay_ms(1U);
+    }
+
+    return BMP280_ERROR_TIMEOUT;
+>>>>>>> 9134bb3e9819ef44e6160cbdc63100f93bdc282f
 }
 
 /* Read compensated temperature and pressure */
@@ -363,9 +430,17 @@ BMP280_StatusTypeDef BMP280_ReadData(BMP280_HandleTypeDef *dev,
      * before reading the output registers.
      */
     if (dev->config.mode == BMP280_FORCED_MODE) {
+<<<<<<< HEAD
         BMP280_StatusTypeDef st = bmp280_forced_measure(dev);
         if (st != BMP280_OK) {
             return st;
+=======
+        BMP280_StatusTypeDef status =
+            bmp280_wait_measurement_done(dev);
+
+        if (status != BMP280_OK) {
+            return status;
+>>>>>>> 9134bb3e9819ef44e6160cbdc63100f93bdc282f
         }
     }
 
@@ -391,10 +466,13 @@ BMP280_StatusTypeDef BMP280_ReadData(BMP280_HandleTypeDef *dev,
 
     double press_pa = bmp280_compensate_P_double(
         &dev->calib, raw_pressure, t_fine);
+<<<<<<< HEAD
 
     if (press_pa <= 0.0) {
         return BMP280_ERROR;
     }
+=======
+>>>>>>> 9134bb3e9819ef44e6160cbdc63100f93bdc282f
 
     *temperature_c = (float)temp_c;
     *pressure_pa = (float)press_pa;

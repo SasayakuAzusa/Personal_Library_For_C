@@ -466,13 +466,10 @@ BMP280_StatusTypeDef BMP280_ReadData(BMP280_HandleTypeDef *dev,
 
     double press_pa = bmp280_compensate_P_double(
         &dev->calib, raw_pressure, t_fine);
-<<<<<<< HEAD
 
     if (press_pa <= 0.0) {
         return BMP280_ERROR;
     }
-=======
->>>>>>> 9134bb3e9819ef44e6160cbdc63100f93bdc282f
 
     *temperature_c = (float)temp_c;
     *pressure_pa = (float)press_pa;

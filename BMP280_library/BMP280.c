@@ -164,10 +164,9 @@ BMP280_StatusTypeDef BMP280_SoftReset(BMP280_HandleTypeDef *dev) {
         return BMP280_ERROR_PARAM;
     }
 
-<<<<<<< HEAD
     uint8_t cmd = (uint8_t)BMP280_RESET_CMD;
     if( dev->i2c_write(dev->dev_addr, (uint8_t)BMP280_RESET, &cmd, 1U) != 0) {
-=======
+
     uint8_t cmd = 0xB6U;
     if( dev->i2c_write(dev->dev_addr, (uint8_t)BMP280_RESET, &cmd, 1U) == 0) {
         dev->delay_ms(5U);
@@ -175,7 +174,6 @@ BMP280_StatusTypeDef BMP280_SoftReset(BMP280_HandleTypeDef *dev) {
     }
 
     else {
->>>>>>> 9134bb3e9819ef44e6160cbdc63100f93bdc282f
         return BMP280_ERROR_COMM;
     }
 
@@ -362,11 +360,7 @@ static double bmp280_compensate_P_double(const BMP280_CalibDataTypeDef *calib,
     return p;
 }
 
-<<<<<<< HEAD
-
-
-static BMP280_StatusTypeDef bmp280_forced_measure(BMP280_HandleTypeDef *dev)
-{
+static BMP280_StatusTypeDef bmp280_forced_measure(BMP280_HandleTypeDef *dev) {
     uint8_t reg = (uint8_t)(((uint8_t)dev->config.osrs_t << BMP280_CTRL_MEAS_OSRS_T_POS) |
                             ((uint8_t)dev->config.osrs_p << BMP280_CTRL_MEAS_OSRS_P_POS) |
                             ((uint8_t)BMP280_FORCED_MODE << BMP280_CTRL_MEAS_MODE_POS));
@@ -375,9 +369,10 @@ static BMP280_StatusTypeDef bmp280_forced_measure(BMP280_HandleTypeDef *dev)
         return BMP280_ERROR_COMM;
     }
 
-    dev->delay_ms(1U);                       /* để cờ measuring kịp lên */
+    dev->delay_ms(1U);
     return bmp280_wait_status_clear(dev, BMP280_STATUS_MEASURING_MASK, 100U);
-=======
+}
+
 /* Wait until BMP280 finishes the current measurement */
 static BMP280_StatusTypeDef bmp280_wait_measurement_done(
     BMP280_HandleTypeDef *dev)
@@ -400,14 +395,12 @@ static BMP280_StatusTypeDef bmp280_wait_measurement_done(
     }
 
     return BMP280_ERROR_TIMEOUT;
->>>>>>> 9134bb3e9819ef44e6160cbdc63100f93bdc282f
 }
 
 /* Read compensated temperature and pressure */
 BMP280_StatusTypeDef BMP280_ReadData(BMP280_HandleTypeDef *dev,
                                      float *temperature_c,
-                                     float *pressure_pa)
-{
+                                     float *pressure_pa) {
     if (!bmp280_handle_is_valid(dev) ||
         (temperature_c == NULL) ||
         (pressure_pa == NULL)) {
@@ -430,17 +423,15 @@ BMP280_StatusTypeDef BMP280_ReadData(BMP280_HandleTypeDef *dev,
      * before reading the output registers.
      */
     if (dev->config.mode == BMP280_FORCED_MODE) {
-<<<<<<< HEAD
         BMP280_StatusTypeDef st = bmp280_forced_measure(dev);
         if (st != BMP280_OK) {
             return st;
-=======
+
         BMP280_StatusTypeDef status =
             bmp280_wait_measurement_done(dev);
 
         if (status != BMP280_OK) {
             return status;
->>>>>>> 9134bb3e9819ef44e6160cbdc63100f93bdc282f
         }
     }
 
@@ -477,4 +468,5 @@ BMP280_StatusTypeDef BMP280_ReadData(BMP280_HandleTypeDef *dev,
     dev->t_fine = t_fine;
 
     return BMP280_OK;
-}
+    }
+}   

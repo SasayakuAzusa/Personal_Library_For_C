@@ -267,24 +267,19 @@ static double bmp280_compensate_P_double(const BMP280_CalibDataTypeDef *calib,
 
 /* Read data from raw status */
 BMP280_StatusTypeDef BMP280_ReadData(BMP280_HandleTypeDef *dev, float *temperature_c, float *pressure_pa) {
-    if( !bmp280_handle_is_valid(dev) || temperature_c == NULL || pressure_pa == NULL) {
+    if (!bmp280_handle_is_valid(dev) || (temperature_c == NULL) || (pressure_pa == NULL)) {
         return BMP280_ERROR_PARAM;
     }
 
-    if( dev->i2c_read( dev->dev_addr, (uint8_t)BMP280_PRESS_MSB, )) {
-        return BMP280_ERROR_COMM;
-    }
-
-    int32_t raw_pressure = 0;
-    int32_t raw_temperature = 0;
+    int32_t raw_pressure = 0, raw_temperature = 0;
     BMP280_StatusTypeDef status = BMP280_ReadRaw(dev, &raw_pressure, &raw_temperature);
     if (status != BMP280_OK) {
         return status;
     }
 
     int32_t t_fine = 0;
-    double temp_c = bmp280_compensate_T_double(&dev->calib, raw_t, &t_fine);
-    double press_pa = bmp280_compensate_P_double(&dev->calib, raw_p, t_fine);
+    double temp_c = bmp280_compensate_T_double(&dev->calib, raw_temperature, &t_fine);
+    double press_pa = bmp280_compensate_P_double(&dev->calib, raw_pressure, t_fine);
 
     *temperature_c = (float)temp_c;
     *pressure_pa = (float)press_pa;

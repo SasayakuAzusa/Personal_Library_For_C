@@ -49,26 +49,28 @@ typedef enum {
 typedef struct {
     void *trig_port;
     uint16_t trig_pin;
-
     void *echo_port;
     uint16_t echo_pin;
-
     void *timer;
     uint32_t timeout_us;
 
     HCSR04_UnitTypeDef unit;
+
+    void     (*write_trig)(void *port, uint16_t pin, uint8_t level);
+    void     (*delay_us)(uint32_t us);
+    uint32_t (*get_time_us)(void);
 } HCSR04_ConfigTypeDef;
 
 typedef struct {
-    HCSR04_StatusTypeDef status;
-    uint32_t pulse_us;
-    uint16_t new_data;
+    HCSR04_StatusTypeDef    status;
+    uint32_t                pulse_us;
+    uint16_t                new_data;
     float new_distance;
 } HCSR04_DataTypeDef;
 
 typedef struct {
-    HCSR04_ConfigTypeDef config;
-    HCSR04_DataTypeDef data;
+    HCSR04_ConfigTypeDef    config;
+    HCSR04_DataTypeDef      data;
 } HCSR04_HandleTypeDef;
 
 /* Initialization and Operation Prototypes */
@@ -76,7 +78,6 @@ HCSR04_StatusTypeDef HCSR04_Init(HCSR04_HandleTypeDef *eye, const HCSR04_ConfigT
 HCSR04_StatusTypeDef HCSR04_ReadData(HCSR04_HandleTypeDef *eye, float *distance_d);
 HCSR04_StatusTypeDef HCSR04_SetUnit(HCSR04_HandleTypeDef *eye, HCSR04_UnitTypeDef unit);
 HCSR04_StatusTypeDef HCSR04_Trigger(HCSR04_HandleTypeDef *eye, HCSR04_TriggerTypeDef tri);
-
 
 #ifdef __cplusplus
 }

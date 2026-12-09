@@ -74,3 +74,50 @@ HCSR04_StatusTypeDef HCSR04_Trigger(HCSR04_HandleTypeDef *eye, HCSR04_TriggerTyp
     eye->config.write_trig(eye->config.trig_port, eye->config.trig_pin, HCSR04_TRIG_OFF);
     return HCSR04_OK;
 }
+
+HCSR04_StatusTypeDef HCSR04_ReadData(HCSR04_HandleTypeDef *eye, float *distance_d)
+{
+    if (!hcsr04_handle_is_valid(eye) || (distance_d == NULL)) {
+        return HCSR04_ERROR;
+    }
+
+    if (eye->data.status == HCSR04_BUSY) {
+        uint32_t elapsed = eye->config.get_time_us(eye->config.timer)
+                         - eye->data.trig_time_us;
+        if (elapsed >= eye->config.timeout_us) {
+            eye->data.status = HCSR04_TIMEOUT;
+            return HCSR04_TIMEOUT;
+        }
+        return HCSR04_BUSY;
+    }
+
+    if (eye->data.status == HCSR04_DONE_INPUT) {
+        uint32_t pulse = eye->data.pulse_us;
+        float cm = (float)pulse / HCSR04_US_PER_CM;
+
+        if (cm < HCSR04_MIN_DISTANCE_CM || cm > HCSR04_MAX_DISTANCE_CM) {
+            eye->data.new_data = 0U;
+            eye->data.status   = HCSR04_OK;
+            return HCSR04_ERROR;
+        }
+
+        float result;
+        switch (eye->config.unit) {
+            case HCSR04_MM: result = cm * 10.0f;  break;
+            case HCSR04_CM: result = cm;          break;
+            case HCSR04_DM: result = cm / 10.0f;  break;
+            case HCSR04_M:  result = cm / 100.0f; break;
+            default:
+                eye->data.status = HCSR04_OK;
+                return HCSR04_ERROR;
+        }
+
+        *distance_d             = result;
+        eye->data.new_distance  = result;
+        eye->data.new_data      = 0U;
+        eye->data.status        = HCSR04_OK;
+        return HCSR04_OK;
+    }
+
+    return eye->data.status;
+}

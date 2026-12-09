@@ -18,6 +18,7 @@ extern "C" {
 #define HCSR04_MAX_ANGLE_DEG      15.0f   // degree (half-angle)
 #define HCSR04_RESOLUTION_CM      0.3f    // cm
 #define HCSR04_TRIGGER_US         10U     // us
+#define HCSR04_US_PER_CM          58.0f
 
 /** @brief Logic Definition */
 typedef enum {
@@ -65,6 +66,7 @@ typedef struct {
     HCSR04_StatusTypeDef    status;
     uint32_t                pulse_us;
     uint16_t                new_data;
+    uint16_t                trig_time_us;
     float new_distance;
 } HCSR04_DataTypeDef;
 

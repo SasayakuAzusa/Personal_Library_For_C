@@ -9,10 +9,12 @@
 
 /* Check error pointer */
 static bool hcsr04_handle_is_valid(const HCSR04_HandleTypeDef *eye) {
+    // Check pointer case valid
     return (eye != NULL);
 }
 
 static bool hcsr04_config_is_valid(const HCSR04_ConfigTypeDef *cfg) {
+    // Check pointers case valid
     return (cfg != NULL) &&
            (cfg->trig_port != NULL) &&
            (cfg->echo_port != NULL) &&
@@ -22,7 +24,9 @@ static bool hcsr04_config_is_valid(const HCSR04_ConfigTypeDef *cfg) {
            (cfg->get_time_us != NULL);
 }
 
+/* Initialization */
 HCSR04_StatusTypeDef HCSR04_Init(HCSR04_HandleTypeDef *eye, const HCSR04_ConfigTypeDef *cfg) {
+    // Check pointer eye and cfg case valid
     if (!hcsr04_handle_is_valid(eye) || !hcsr04_config_is_valid(cfg)) {
         return HCSR04_ERROR;
     }
@@ -38,11 +42,14 @@ HCSR04_StatusTypeDef HCSR04_Init(HCSR04_HandleTypeDef *eye, const HCSR04_ConfigT
     return HCSR04_Reset(eye);
 }
 
-HCSR04_StatusTypeDef HCSR04_SetUnit(HCSR04_HandleTypeDef *eye, HCSR04_UnitTypeDef unit)
-{
+/* Setting default unit (cm) */
+HCSR04_StatusTypeDef HCSR04_SetUnit(HCSR04_HandleTypeDef *eye, HCSR04_UnitTypeDef unit) {
+    // Check pointer case valid
     if (!hcsr04_handle_is_valid(eye)) {
         return HCSR04_ERROR;
     }
+
+    // Check unit error
     if ((unit != HCSR04_MM) && (unit != HCSR04_CM) &&
         (unit != HCSR04_DM) && (unit != HCSR04_M)) {
         return HCSR04_ERROR;
@@ -52,11 +59,14 @@ HCSR04_StatusTypeDef HCSR04_SetUnit(HCSR04_HandleTypeDef *eye, HCSR04_UnitTypeDe
     return HCSR04_OK;
 }
 
+/* Reset structure for next input data */
 HCSR04_StatusTypeDef HCSR04_Reset(HCSR04_HandleTypeDef *eye) {
+    // Check pointer case valid
     if (!hcsr04_handle_is_valid(eye)) {
         return HCSR04_ERROR;
     }
 
+    // Reset pointer to 0U and return OK
     eye->config.write_trig(eye->config.trig_port, eye->config.trig_pin, HCSR04_TRIG_OFF);
     eye->data.pulse_us        = 0U;
     eye->data.trig_time_us    = 0U;
@@ -68,11 +78,14 @@ HCSR04_StatusTypeDef HCSR04_Reset(HCSR04_HandleTypeDef *eye) {
     return HCSR04_OK;
 }
 
+/* Handle trigger Function */
 HCSR04_StatusTypeDef HCSR04_Trigger(HCSR04_HandleTypeDef *eye, HCSR04_TriggerTypeDef tri) {
+    // Check pointer case valid
     if (!hcsr04_handle_is_valid(eye)) {
         return HCSR04_ERROR;
     }
 
+    // Turn off trigger to start get data
     if (tri == HCSR04_TRIG_OFF) {
         eye->config.write_trig(eye->config.trig_port, eye->config.trig_pin, HCSR04_TRIG_OFF);
         return HCSR04_OK;
@@ -97,10 +110,11 @@ HCSR04_StatusTypeDef HCSR04_Trigger(HCSR04_HandleTypeDef *eye, HCSR04_TriggerTyp
     eye->config.write_trig(eye->config.trig_port, eye->config.trig_pin, HCSR04_TRIG_OFF);
 
     eye->data.trig_time_us = eye->config.get_time_us();
-    eye->data.status       = HCSR04_BUSY;   /* gán cuối cùng */
+    eye->data.status       = HCSR04_BUSY;
     return HCSR04_OK;
 }
 
+/* Controling Function */
 HCSR04_StatusTypeDef HCSR04_Task(HCSR04_HandleTypeDef *eye) {
     if (!hcsr04_handle_is_valid(eye)) {
         return HCSR04_ERROR;
@@ -133,6 +147,7 @@ HCSR04_StatusTypeDef HCSR04_Task(HCSR04_HandleTypeDef *eye) {
     return eye->data.status;
 }
 
+/* Start get input distance */
 HCSR04_StatusTypeDef HCSR04_ReadData(HCSR04_HandleTypeDef *eye, float *distance_d)
 {
     if (!hcsr04_handle_is_valid(eye) || (distance_d == NULL)) {

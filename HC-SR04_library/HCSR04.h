@@ -27,7 +27,8 @@ typedef enum {
     HCSR04_BUSY,
     HCSR04_TIMEOUT,
     HCSR04_ERROR,
-    HCSR04_DATA_READY
+    HCSR04_DATA_READY,
+    HCSR04_NO_DATA
 } HCSR04_StatusTypeDef;
 
 typedef enum {
@@ -68,7 +69,8 @@ typedef struct {
     uint32_t                pulse_us;
     uint8_t                 new_data;
     uint32_t                trig_time_us;
-    uint8_t                 echo_start;
+    uint8_t                 echo_started;
+    uint32_t                echo_start_us;
     float                   latest_distance;
 } HCSR04_DataTypeDef;
 

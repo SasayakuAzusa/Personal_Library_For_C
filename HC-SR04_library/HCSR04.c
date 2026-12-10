@@ -67,29 +67,17 @@ HCSR04_StatusTypeDef HCSR04_Reset(HCSR04_HandleTypeDef *eye) {
 }
 
 HCSR04_StatusTypeDef HCSR04_Trigger(HCSR04_HandleTypeDef *eye, HCSR04_TriggerTypeDef tri) {
-    if( !hcsr04_handle_is_valid(eye)) {
-        return HCSR04_ERROR;
-    }
+    ...
+    eye->data.new_data      = 0U;
+    eye->data.pulse_us      = 0U;
+    eye->data.echo_started  = 0U;
+    eye->data.status        = HCSR04_BUSY;
 
-    if (tri == HCSR04_TRIG_OFF) {
-        eye->config.write_trig(eye->config.trig_port, eye->config.trig_pin, HCSR04_TRIG_OFF);
-        return HCSR04_OK;
-    }
-    if (tri != HCSR04_TRIG_ON) {
-        return HCSR04_ERROR;
-    }
-
-    if (eye->data.status == HCSR04_UNREADY) { return HCSR04_UNREADY; }
-    if (eye->data.status == HCSR04_BUSY)    { return HCSR04_BUSY; }
-
-    eye->data.new_data     = 0U;
-    eye->data.pulse_us     = 0U;
-    eye->data.trig_time_us = eye->config.get_time_us(eye->config.timer);
-    eye->data.status       = HCSR04_BUSY;
-    
     eye->config.write_trig(eye->config.trig_port, eye->config.trig_pin, HCSR04_TRIG_ON);
-    eye->config.delay_us(eye->config.timer, HCSR04_TRIGGER_US);
+    eye->config.delay_us(HCSR04_TRIGGER_US);
     eye->config.write_trig(eye->config.trig_port, eye->config.trig_pin, HCSR04_TRIG_OFF);
+
+    eye->data.trig_time_us  = eye->config.get_time_us();
     return HCSR04_OK;
 }
 
@@ -103,30 +91,25 @@ HCSR04_StatusTypeDef HCSR04_Task(HCSR04_HandleTypeDef *eye) {
     }
 
     uint32_t now = eye->config.get_time_us();
+    uint8_t  lvl = eye->config.read_echo(eye->config.echo_port, eye->config.echo_pin);
+
+    if (!eye->data.echo_started) {
+        if (lvl == HCSR04_ECHO_HIGH) {
+            eye->data.echo_start_us = now;
+            eye->data.echo_started  = 1U;
+        }
+    } else if (lvl == HCSR04_ECHO_LOW) {
+        eye->data.pulse_us     = now - eye->data.echo_start_us;
+        eye->data.echo_started = 0U;
+        eye->data.new_data     = 1U;
+        eye->data.status       = HCSR04_DATA_READY;
+        return eye->data.status;
+    }
 
     if ((now - eye->data.trig_time_us) >= eye->config.timeout_us) {
-        eye->data.echo_start_us = 0U;
-        eye->data.status        = HCSR04_TIMEOUT;
-        return HCSR04_TIMEOUT;
+        eye->data.echo_started = 0U;
+        eye->data.status       = HCSR04_TIMEOUT;
     }
-
-    uint8_t echo_level = eye->config.read_echo(eye->config.echo_port, eye->config.echo_pin);
-
-    if (eye->data.echo_start_us == 0U) {
-        if (echo_level == HCSR04_ECHO_HIGH) {
-            eye->data.echo_start_us = now;
-        }
-    }
-
-    else {
-        if (echo_level == HCSR04_ECHO_LOW) {
-            eye->data.pulse_us      = now - eye->data.echo_start_us;
-            eye->data.echo_start_us = 0U;
-            eye->data.new_data      = 1U;
-            eye->data.status        = HCSR04_DATA_READY;
-        }
-    }
-
     return eye->data.status;
 }
 

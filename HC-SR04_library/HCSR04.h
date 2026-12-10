@@ -66,10 +66,10 @@ typedef struct {
 typedef struct {
     HCSR04_StatusTypeDef    status;
     uint32_t                pulse_us;
-    uint16_t                new_data;
+    uint8_t                 new_data;
     uint32_t                trig_time_us;
-    uint32_t                echo_start_us;
-    float                   new_distance;
+    uint8_t                 echo_start;
+    float                   latest_distance;
 } HCSR04_DataTypeDef;
 
 typedef struct {

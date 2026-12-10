@@ -34,45 +34,38 @@ int MAX7219_Init(MAX7219_HandleTypeDef *hmax)
 }
 
     /* Initial and Control API */
-void MAX7219_SetIntensity(MAX7219_HandleTypeDef *hmax, MAX7219_IntensityTypeDef intensity)
-{
+void MAX7219_SetIntensity(MAX7219_HandleTypeDef *hmax, MAX7219_IntensityTypeDef intensity) {
     CHECK_POINTER_VOID(hmax);
     MAX7219_SendData(hmax, MAX7219_REG_INTENSITY, (uint8_t)intensity);
 }
 
-void MAX7219_SetDecodeMode(MAX7219_HandleTypeDef *hmax, MAX7219_DecodeModeTypeDef mode)
-{
+void MAX7219_SetDecodeMode(MAX7219_HandleTypeDef *hmax, MAX7219_DecodeModeTypeDef mode) {
     CHECK_POINTER_VOID(hmax);
     MAX7219_SendData(hmax, MAX7219_REG_DECODE_MODE, (uint8_t)mode);
 }
 
-void MAX7219_SetScanLimit(MAX7219_HandleTypeDef *hmax, MAX7219_ScanLimitTypeDef scanLimit)
-{
+void MAX7219_SetScanLimit(MAX7219_HandleTypeDef *hmax, MAX7219_ScanLimitTypeDef scanLimit) {
     CHECK_POINTER_VOID(hmax);
     MAX7219_SendData(hmax, MAX7219_REG_SCAN_LIMIT, (uint8_t)scanLimit);
 
 }
 
-void MAX7219_SetDisplayTest(MAX7219_HandleTypeDef *hmax, MAX7219_DisplayTestTypeDef displayTest)
-{
+void MAX7219_SetDisplayTest(MAX7219_HandleTypeDef *hmax, MAX7219_DisplayTestTypeDef displayTest) {
     CHECK_POINTER_VOID(hmax);
     MAX7219_SendData(hmax, MAX7219_REG_DISPLAY_TEST, (uint8_t)displayTest);
 }
 
-void MAX7219_SetShutdownMode(MAX7219_HandleTypeDef *hmax, MAX7219_ShutdownModeTypeDef shutdown)
-{
+void MAX7219_SetShutdownMode(MAX7219_HandleTypeDef *hmax, MAX7219_ShutdownModeTypeDef shutdown) {
     CHECK_POINTER_VOID(hmax);
     MAX7219_SendData(hmax, MAX7219_REG_SHUTDOWN, (uint8_t)shutdown);
 }
 
     /* Low-level Hardware API */
-void MAX7219_SendData(MAX7219_HandleTypeDef *hmax, uint8_t address, uint8_t data)
-{
+void MAX7219_SendData(MAX7219_HandleTypeDef *hmax, uint8_t address, uint8_t data) {
     CHECK_POINTER_VOID(hmax);
 }
 
-void MAX7219_Update(MAX7219_HandleTypeDef *hmax)
-{
+void MAX7219_Update(MAX7219_HandleTypeDef *hmax) {
     CHECK_POINTER_VOID(hmax);
     for (uint8_t i = 0; i < 8U; i++) {
         uint8_t regAddress = (uint8_t)(MAX7219_REG_DIGIT_0 + i);    // Set address from digit 0 to digit 7
@@ -81,8 +74,7 @@ void MAX7219_Update(MAX7219_HandleTypeDef *hmax)
     }
 }
 
-void MAX7219_Clear(MAX7219_HandleTypeDef *hmax)
-{
+void MAX7219_Clear(MAX7219_HandleTypeDef *hmax) {
     CHECK_POINTER_VOID(hmax);
     for (uint8_t i = 0; i < 8U; i++) {
         hmax->frameBuffer[i] = 0x00U;   // Clear current bit
@@ -91,8 +83,7 @@ void MAX7219_Clear(MAX7219_HandleTypeDef *hmax)
 }
 
     /* Led Matrix 8x8 Features */
-void MAX7219_DrawPixel(MAX7219_HandleTypeDef *hmax, uint8_t x, uint8_t y, bool state)
-{
+void MAX7219_DrawPixel(MAX7219_HandleTypeDef *hmax, uint8_t x, uint8_t y, bool state) {
     CHECK_POINTER_VOID(hmax);
     if ( x >= 8U || y >= 8U) {
         return ;
@@ -106,8 +97,7 @@ void MAX7219_DrawPixel(MAX7219_HandleTypeDef *hmax, uint8_t x, uint8_t y, bool s
     }
 }
 
-void MAX7219_DrawMatrixChar(MAX7219_HandleTypeDef *hmax, char c)
-{
+void MAX7219_DrawMatrixChar(MAX7219_HandleTypeDef *hmax, char c) {
     CHECK_POINTER_VOID(hmax);
     if (hmax->customFontCb != NULL) {
         uint8_t customCharData = hmax->customFontCb(c);     // Draw data by bit
@@ -116,8 +106,7 @@ void MAX7219_DrawMatrixChar(MAX7219_HandleTypeDef *hmax, char c)
     MAX7219_Update(hmax);
 }
 
-void MAX7219_ShiftLeft(MAX7219_HandleTypeDef *hmax, bool cycle)
-{
+void MAX7219_ShiftLeft(MAX7219_HandleTypeDef *hmax, bool cycle) {
     CHECK_POINTER_VOID(hmax);
     for (uint8_t i = 0 ; i < 8 ; i++ ) {
         uint8_t left_out =(hmax->frameBuffer[i] & 0x80U) ? 1U : 0U;
@@ -141,8 +130,7 @@ void MAX7219_ShiftRight(MAX7219_HandleTypeDef *hmax, bool cycle) {
     MAX7219_Update(hmax);
 }
 
-void MAX7219_ShiftUp(MAX7219_HandleTypeDef *hmax, bool cycle)
-{
+void MAX7219_ShiftUp(MAX7219_HandleTypeDef *hmax, bool cycle) {
     CHECK_POINTER_VOID(hmax);
     uint8_t temp = hmax->frameBuffer[0];
     for (uint8_t i = 0; i < 7U; i++) {
@@ -156,8 +144,7 @@ void MAX7219_ShiftUp(MAX7219_HandleTypeDef *hmax, bool cycle)
     MAX7219_Update(hmax);
 }
 
-void MAX7219_ShiftDown(MAX7219_HandleTypeDef *hmax, bool cycle)
-{
+void MAX7219_ShiftDown(MAX7219_HandleTypeDef *hmax, bool cycle) {
     CHECK_POINTER_VOID(hmax);
     uint8_t temp = hmax->frameBuffer[7U];
     for (int_fast8_t i = 7; i > 0; i--) {

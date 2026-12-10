@@ -44,9 +44,9 @@ typedef enum {
 
 /** @brief Operation Mode Definition */
 typedef enum {
-    BMP280_SLEEP_MODE           = 0x00U,
-    BMP280_FORCED_MODE          = 0x01U,
-    BMP280_NORMAL_MODE          = 0x03U
+    BMP280_SLEEP_MODE           = 0x00U,    //Sleep mode
+    BMP280_FORCED_MODE          = 0x01U,    //Force mode
+    BMP280_NORMAL_MODE          = 0x03U     //Normal mode
 } BMP280_ModeTypeDef;
 
 typedef struct {
